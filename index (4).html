@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIERE - Wear The Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { colors: { gold: '#D4AF37', goldLight: '#F5D77A' }, fontFamily: { display: ['"Cormorant Garamond"', 'Georgia', 'serif'], sans: ['Jost', 'Helvetica Neue', 'Arial', 'sans-serif'] } } } }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  /* =====================================================
+     LUMIERE THEME  -  Midnight Black + Royal Gold
+     Fonts: Cormorant Garamond (headings) + Jost (body)
+     ===================================================== */
+  :root {
+    --gold:#d4af37; --gold-l:#f5d77a; --gold-d:#a8862a;
+    --bg:#07070a; --surface:#121216; --line:#2a2a30; --ink:#f5f1e6; --muted:#9a9486;
+  }
+  html { scroll-behavior: smooth; }
+  section[id] { scroll-margin-top: 90px; }
+  ::selection { background:var(--gold); color:#000; }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-track { background:#0a0a0d; }
+  ::-webkit-scrollbar-thumb { background:linear-gradient(#a8862a,#d4af37); border-radius:10px; }
+
+  body {
+    background:
+      radial-gradient(1100px 600px at 88% -8%, rgba(212,175,55,.10), transparent 60%),
+      radial-gradient(900px 520px at -10% 45%, rgba(212,175,55,.06), transparent 60%),
+      #07070a;
+    background-attachment: fixed;
+    color:var(--ink);
+    font-family:'Jost','Helvetica Neue',Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; letter-spacing:.01em;
+  }
+  h1, h2, h3, #loaderLogo, .font-display { font-family:'Cormorant Garamond', Georgia, serif; }
+  input, select, textarea, button { font-family:inherit; }
+
+  /* ---------- gold helpers ---------- */
+  .gold { color:var(--gold); }
+  .gold-text {
+    background:linear-gradient(110deg,#f5d77a 0%,#d4af37 30%,#a8862a 50%,#f5d77a 70%,#d4af37 100%);
+    background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shine 7s linear infinite;
+  }
+  @keyframes shine { to { background-position:200% center; } }
+
+  .btn-gold {
+    position:relative; overflow:hidden; color:#0a0a0a; font-weight:600; letter-spacing:.04em;
+    background:linear-gradient(135deg,#f5d77a,#d4af37 50%,#a8862a);
+    transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
+  }
+  .btn-gold::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
+    transform:translateX(-120%); transition:transform .7s ease;
+  }
+  .btn-gold:hover::after { transform:translateX(120%); }
+  .btn-gold:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(212,175,55,.38); filter:brightness(1.06); }
+  .btn-gold:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-outline {
+    border:1px solid var(--gold); color:var(--gold); letter-spacing:.04em; transition:all .25s ease;
+  }
+  .btn-outline:hover { background:var(--gold); color:#0a0a0a; transform:translateY(-2px); box-shadow:0 10px 28px rgba(212,175,55,.28); }
+  .link-gold { transition:color .25s ease; }
+  .link-gold:hover { color:var(--gold-l); }
+
+  .eyebrow { letter-spacing:.38em; text-transform:uppercase; font-size:.7rem; color:var(--gold); font-weight:500; }
+  .divider { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:14px; }
+  .divider::before, .divider::after { content:""; height:1px; width:72px; background:linear-gradient(90deg,transparent,var(--gold)); }
+  .divider::after { transform:scaleX(-1); }
+  .divider i { width:7px; height:7px; transform:rotate(45deg); background:var(--gold); box-shadow:0 0 12px var(--gold); }
+
+  /* ---------- surfaces ---------- */
+  .panel {
+    background:linear-gradient(180deg,#15151a,#0f0f13); border:1px solid var(--line);
+    box-shadow:0 24px 60px -35px #000;
+  }
+  .card {
+    background:linear-gradient(180deg,#16161b,#0f0f13); border:1px solid var(--line);
+    transition:transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+  }
+  .card:hover { transform:translateY(-6px); border-color:rgba(212,175,55,.7); box-shadow:0 22px 44px -22px rgba(212,175,55,.38); }
+  .field {
+    background:#0d0d11; border:1px solid #33333a; color:var(--ink); border-radius:.65rem;
+    padding:.72rem .95rem; width:100%; transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .field:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.15); }
+  .stage {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.20), transparent 62%),
+      radial-gradient(circle at 50% 35%, #1d1d24 0%, #07070a 78%);
+  }
+  #modelStage svg { filter:drop-shadow(0 26px 24px rgba(0,0,0,.75)); }
+
+  /* ---------- top banner / header / footer ---------- */
+  .top-banner { background:linear-gradient(90deg,#a8862a,#f5d77a,#d4af37,#f5d77a,#a8862a); color:#0a0a0a; }
+  #site > header { box-shadow:0 1px 0 rgba(212,175,55,.28); background:rgba(7,7,10,.82) !important; backdrop-filter:blur(14px); }
+  .nav-link { position:relative; }
+  .nav-link::after { content:""; position:absolute; left:0; bottom:-7px; height:1px; width:0; background:var(--gold); transition:width .3s ease; }
+  .nav-link:hover::after { width:100%; }
+  footer { background:linear-gradient(180deg,transparent,#0b0b0e); border-top:1px solid transparent; border-image:linear-gradient(90deg,transparent,var(--gold),transparent) 1; }
+
+  /* ---------- hero ---------- */
+  .hero { background:linear-gradient(180deg,#07070a 0%,#0b0a07 55%,#07070a 100%); }
+  .hero-glow { position:absolute; inset:0; background:radial-gradient(640px 420px at 50% 42%, rgba(212,175,55,.20), transparent 70%); }
+  .hero-ring, .hero-ring2 {
+    position:absolute; left:50%; top:50%; border-radius:50%; pointer-events:none;
+    width:min(760px,92vw); aspect-ratio:1; transform:translate(-50%,-50%);
+    border:1px solid rgba(212,175,55,.18); box-shadow:inset 0 0 90px rgba(212,175,55,.06);
+    animation:spin 46s linear infinite;
+  }
+  .hero-ring2 { width:min(540px,70vw); border:1px dashed rgba(212,175,55,.25); box-shadow:none; animation-direction:reverse; animation-duration:60s; }
+  @keyframes spin { to { transform:translate(-50%,-50%) rotate(360deg); } }
+  .scroll-cue { position:absolute; bottom:22px; left:50%; transform:translateX(-50%); color:var(--gold); opacity:.7; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translate(-50%,8px); } }
+
+  /* ---------- ticker ---------- */
+  .ticker { border-block:1px solid rgba(212,175,55,.25); background:#0b0b0e; overflow:hidden; white-space:nowrap; }
+  .ticker-track { display:inline-flex; animation:marq 32s linear infinite; }
+  .ticker-track span { padding:.95rem 2.2rem; color:var(--gold); letter-spacing:.32em; text-transform:uppercase; font-size:.7rem; }
+  .ticker-track span::after { content:"\25C6"; margin-left:2.2rem; opacity:.6; font-size:.55rem; }
+  @keyframes marq { to { transform:translateX(-50%); } }
+
+  /* ---------- loader ---------- */
+  #loader { position:fixed; inset:0; background:radial-gradient(circle at 50% 50%,#17140a,#07070a 70%); z-index:100; display:flex; align-items:center; justify-content:center; }
+
+  /* ---------- the rail ---------- */
+  #shop { background:radial-gradient(760px 320px at 50% 18%, rgba(212,175,55,.09), transparent 70%); }
+  .swing { animation:swing 3s ease-in-out infinite alternate; transform-origin:top center; }
+  @keyframes swing { from { transform:rotate(-4deg); } to { transform:rotate(4deg); } }
+  #rail { touch-action:pan-y; cursor:grab; user-select:none; }
+  #rail:active { cursor:grabbing; }
+  .garment { cursor:pointer; }
+  .garment svg, .garment img { filter:drop-shadow(0 16px 18px rgba(0,0,0,.65)); transition:filter .3s ease; }
+  .garment:hover svg, .garment:hover img { filter:drop-shadow(0 16px 22px rgba(212,175,55,.35)); }
+
+  /* ---------- bag drawer / modal / fly ---------- */
+  #bagDrawer { transform:translateX(100%); transition:transform .4s ease; background:linear-gradient(180deg,#131318,#0a0a0d); box-shadow:-30px 0 60px -30px #000; }
+  #bagDrawer.open { transform:translateX(0); }
+  .overlay { opacity:0; pointer-events:none; transition:opacity .3s; backdrop-filter:blur(3px); }
+  .overlay.show { opacity:1; pointer-events:auto; }
+  #modalPanel { background:linear-gradient(180deg,#17171c,#0c0c0f); box-shadow:0 30px 90px -25px rgba(212,175,55,.3); }
+  .flying { position:fixed; width:90px; height:90px; border-radius:12px; z-index:110; pointer-events:none; background:#141414; border:1px solid #d4af37; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 0 24px rgba(212,175,55,.55); }
+  @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} 75%{transform:rotate(-6deg)} }
+  .shake { animation:shake .6s ease; }
+
+  /* ---------- floating whatsapp ---------- */
+  .wa-float {
+    position:fixed; left:18px; bottom:18px; z-index:45; width:54px; height:54px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; background:#22c55e; color:#fff;
+    box-shadow:0 10px 26px rgba(34,197,94,.45); transition:transform .25s ease;
+  }
+  .wa-float:hover { transform:scale(1.1) rotate(-6deg); }
+  .wa-float::before { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid #22c55e; animation:ping 2.2s ease-out infinite; }
+  @keyframes ping { from { transform:scale(1); opacity:.7; } to { transform:scale(1.7); opacity:0; } }
+
+  /* ---------- admin (scoped) ---------- */
+  #adminRoot input[type=text], #adminRoot input[type=number], #adminRoot input[type=password], #adminRoot select, #adminRoot textarea {
+    background:#0d0d11; border:1px solid #33333a; color:var(--ink); border-radius:.5rem; padding:.6rem .8rem; width:100%;
+  }
+  #adminRoot input:focus, #adminRoot select:focus, #adminRoot textarea:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.15); }
+  .adm-nav { display:block; width:100%; text-align:left; padding:.6rem .9rem; border-radius:.5rem; color:#cfc7b0; transition:all .2s; }
+  .adm-nav:hover, .adm-nav.active { background:#1c1c22; color:var(--gold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-ring, .hero-ring2, .ticker-track, .gold-text, .scroll-cue, .wa-float::before { animation:none !important; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ================= LOADER ================= -->
+<div id="loader">
+  <div class="text-center">
+    <div id="loaderLogo" class="gold-text text-5xl md:text-6xl tracking-[0.35em] font-bold">LUMIERE</div>
+    <div class="mt-4 h-px w-40 mx-auto bg-neutral-800 overflow-hidden"><div id="loaderBar" class="h-px w-full bg-yellow-600 origin-left scale-x-0"></div></div>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<!-- ===================== MAIN WEBSITE (visible) ===================== -->
+<!-- ================================================================== -->
+<div id="site" class="hidden">
+
+  <!-- Top banner -->
+  <div class="top-banner text-center text-xs font-semibold py-2 px-3 tracking-[0.25em] uppercase">
+    Free Delivery on Orders Above Rs. 5000
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-black/90 backdrop-blur border-b border-gold/30">
+    <nav class="max-w-6xl mx-auto flex items-center justify-between px-4 py-4">
+      <a href="#home" class="gold-text text-2xl font-bold tracking-[0.3em]">LUMIERE</a>
+      <div class="hidden md:flex items-center gap-8 text-sm uppercase tracking-widest">
+        <a href="#home" class="nav-link hover:text-gold transition">Home</a>
+        <a href="#shop" class="nav-link hover:text-gold transition">The Rail</a>
+        <a href="#look" class="nav-link hover:text-gold transition">Shop The Look</a>
+        <a href="#checkout" class="nav-link hover:text-gold transition">Checkout</a>
+      </div>
+      <button id="bagBtn" class="relative border border-gold rounded-full p-2 hover:bg-gold hover:text-black transition" aria-label="Bag">
+        <svg id="bagIcon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span id="bagCount" class="absolute -top-1 -right-1 bg-gold text-black text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+      </button>
+    </nav>
+    <div class="md:hidden flex justify-center gap-5 pb-3 text-xs uppercase tracking-widest">
+      <a href="#home">Home</a><a href="#shop">Rail</a><a href="#look">Look</a><a href="#checkout">Checkout</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="home" class="hero relative overflow-hidden min-h-[88vh] flex items-center justify-center text-center px-6">
+    <div class="hero-glow"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring2"></div>
+    <div class="relative z-10 max-w-3xl">
+      <p class="eyebrow mb-6">Est. 2026 &nbsp;&bull;&nbsp; Made in Pakistan</p>
+      <h1 id="heroTitle" class="gold-text text-6xl md:text-8xl font-bold tracking-[0.16em]">LUMIERE</h1>
+      <p id="heroSub" class="font-display text-2xl md:text-3xl mt-5 italic text-goldLight">Wear The Light</p>
+      <div class="divider"><i></i></div>
+      <p id="heroText" class="mt-6 text-gray-300 text-sm md:text-base tracking-wide">Premium Suits, Hoodies &amp; Dresses - Made in Pakistan</p>
+      <div class="mt-10 flex flex-wrap gap-4 justify-center">
+        <a id="heroBtn" href="#shop" class="btn-gold inline-block px-9 py-3.5 rounded-full uppercase tracking-widest text-sm">Shop Now</a>
+        <a href="#look" class="btn-outline inline-block px-9 py-3.5 rounded-full uppercase tracking-widest text-sm">Shop The Look</a>
+      </div>
+    </div>
+    <a href="#shop" class="scroll-cue" aria-label="Scroll down">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
+  </section>
+
+  <!-- Ticker -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Premium Quality</span><span>Made in Pakistan</span><span>Cash on Delivery</span><span>Free Delivery Above Rs. 5000</span><span>Wear The Light</span>
+      <span>Premium Quality</span><span>Made in Pakistan</span><span>Cash on Delivery</span><span>Free Delivery Above Rs. 5000</span><span>Wear The Light</span>
+    </div>
+  </div>
+
+  <!-- The Rail -->
+  <section id="shop" class="py-16">
+    <div class="text-center mb-8 px-4">
+      <p class="eyebrow mb-3">The Collection</p>
+      <h2 class="gold-text text-4xl md:text-5xl font-bold tracking-[0.2em]">THE RAIL</h2>
+      <div class="divider"><i></i></div>
+      <p class="text-gray-400 mt-2 text-sm">Click any piece to view it. Swipe, drag, or use the arrows to browse.</p>
+    </div>
+
+    <div class="relative max-w-6xl mx-auto">
+      <button id="prevBtn" class="absolute left-2 top-1/2 -translate-y-1/2 z-10 border border-gold bg-black/70 text-gold w-10 h-10 rounded-full hover:bg-gold hover:text-black transition" aria-label="Previous">&#8249;</button>
+      <button id="nextBtn" class="absolute right-2 top-1/2 -translate-y-1/2 z-10 border border-gold bg-black/70 text-gold w-10 h-10 rounded-full hover:bg-gold hover:text-black transition" aria-label="Next">&#8250;</button>
+
+      <div id="rail" class="relative h-[470px] overflow-hidden">
+        <div id="rod" class="absolute left-0 right-0 top-6 h-2 rounded-full bg-gradient-to-r from-[#8a6d1d] via-[#F5D77A] to-[#8a6d1d] shadow-[0_0_12px_rgba(212,175,55,0.5)]"></div>
+        <div id="track" class="absolute top-0 left-0 h-full flex will-change-transform"></div>
+      </div>
+      <div id="dots" class="flex justify-center gap-3 mt-4"></div>
+    </div>
+  </section>
+
+  <!-- Shop The Look -->
+  <section id="look" class="max-w-7xl mx-auto px-4 py-12">
+    <div class="text-center"><p class="eyebrow mb-3">Styled For You</p>
+    <h2 class="gold-text text-4xl md:text-5xl font-bold tracking-[0.2em]">SHOP THE LOOK</h2>
+    <div class="divider"><i></i></div></div>
+    <p class="text-center text-gray-400 mt-4 mb-10">Kisi bhi product par click karein aur model ko wo pehne hue dekhein</p>
+
+    <div class="grid lg:grid-cols-2 gap-10">
+      <div class="stage rounded-2xl border border-[#2a2a2a] lg:sticky lg:top-28 h-[560px] flex flex-col items-center justify-center p-6 self-start">
+        <div id="modelStage" class="w-full h-full flex items-center justify-center"></div>
+        <div class="mt-4 text-center">
+          <p id="modelName" class="gold text-xl font-semibold"></p>
+          <p id="modelPrice" class="text-gray-300"></p>
+        </div>
+      </div>
+      <div>
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+        <p id="emptyShop" class="hidden text-gray-500 text-center mt-6">No products available right now.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checkout -->
+  <section id="checkout" class="max-w-6xl w-full mx-auto px-4 py-12 md:py-16 grid lg:grid-cols-5 gap-8">
+    <div class="lg:col-span-3">
+      <p class="eyebrow mb-2">Almost Yours</p>
+      <h2 class="text-4xl gold-text font-bold mb-2">Checkout</h2>
+      <p class="text-gray-400 text-sm mb-6">Cash on Delivery. Confirm your order and we will contact you on WhatsApp.</p>
+
+      <form id="checkoutForm" class="panel rounded-2xl p-6 space-y-5" novalidate>
+        <div>
+          <label class="text-sm text-gray-400">Full Name *</label>
+          <input id="cName" class="field mt-1" type="text" autocomplete="name" placeholder="e.g. Ali Khan">
+          <p class="err text-red-400 text-xs mt-1 hidden" data-for="cName">Please enter your full name.</p>
+        </div>
+        <div>
+          <label class="text-sm text-gray-400">Mobile Number *</label>
+          <input id="cPhone" class="field mt-1" type="tel" autocomplete="tel" placeholder="03XX XXXXXXX">
+          <p class="err text-red-400 text-xs mt-1 hidden" data-for="cPhone">Enter a valid Pakistani mobile number (03XXXXXXXXX).</p>
+        </div>
+        <div>
+          <label class="text-sm text-gray-400">City *</label>
+          <select id="cCity" class="field mt-1">
+            <option value="">Select your city</option>
+            <option>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Rawalpindi</option>
+            <option>Hyderabad</option><option>Faisalabad</option><option>Multan</option><option>Peshawar</option>
+            <option>Quetta</option><option>Other City</option>
+          </select>
+          <p class="err text-red-400 text-xs mt-1 hidden" data-for="cCity">Please select your city.</p>
+        </div>
+        <div>
+          <label class="text-sm text-gray-400">Full Address *</label>
+          <textarea id="cAddress" class="field mt-1" rows="3" placeholder="House no, street, area, landmark"></textarea>
+          <p class="err text-red-400 text-xs mt-1 hidden" data-for="cAddress">Please enter your full address.</p>
+        </div>
+        <div>
+          <p class="text-sm text-gray-400 mb-2">Payment</p>
+          <div class="flex items-center gap-3 border border-yellow-700 rounded-lg p-4">
+            <input type="radio" checked class="accent-yellow-500">
+            <span>Cash on Delivery (COD)</span>
+          </div>
+        </div>
+        <button id="coBtn" type="submit" class="btn-gold w-full py-4 rounded-lg text-lg">Confirm Order on WhatsApp</button>
+      </form>
+    </div>
+
+    <aside class="lg:col-span-2">
+      <div class="panel rounded-2xl p-6 lg:sticky lg:top-28">
+        <h3 class="text-xl gold mb-4">Order Summary</h3>
+        <div id="items" class="space-y-4 max-h-72 overflow-y-auto pr-1"></div>
+        <div class="border-t border-neutral-800 mt-5 pt-5 space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-gray-400">Products Total</span><span id="subtotal">Rs. 0</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Delivery</span><span id="delivery">Select city</span></div>
+          <div class="flex justify-between text-lg pt-2 border-t border-neutral-800"><span class="gold">Grand Total</span><span id="grand" class="gold">Rs. 0</span></div>
+        </div>
+        <p id="emptyNote" class="hidden text-gray-400 text-sm mt-4">Your bag is empty. <a href="#shop" class="gold underline">Browse the collection</a>.</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-neutral-800 mt-8">
+    <div class="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-8 items-center text-center md:text-left">
+      <div>
+        <div class="gold-text text-2xl tracking-[0.3em] font-bold">LUMIERE</div>
+        <p class="text-gray-500 text-sm mt-2">Wear The Light</p>
+      </div>
+      <div class="flex justify-center gap-6 text-sm">
+        <a class="link-gold text-gray-300" href="https://instagram.com/lumierepk" target="_blank" rel="noopener">Instagram</a>
+        <a class="link-gold text-gray-300" href="https://tiktok.com/@lumierepk" target="_blank" rel="noopener">TikTok</a>
+        <a class="link-gold text-gray-300" href="https://facebook.com/lumierepk" target="_blank" rel="noopener">Facebook</a>
+      </div>
+      <div class="flex md:justify-end justify-center">
+        <a href="https://wa.me/923336006610" target="_blank" rel="noopener" class="btn-gold px-5 py-2.5 rounded-lg text-sm">WhatsApp: +92 333 6006610</a>
+      </div>
+    </div>
+    <p class="text-center text-xs text-gray-600 pb-6">&copy; 2026 LUMIERE - Made in Pakistan</p>
+  </footer>
+
+  <!-- Floating WhatsApp -->
+  <a class="wa-float" href="https://wa.me/923336006610" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM8 11a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 8 11zm4 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm4 0a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>
+  </a>
+
+  <!-- Product popup (hanger click) -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div id="modalPanel" class="bg-zinc-950 border border-gold rounded-2xl max-w-md w-full p-6 relative">
+      <button id="closeModal" class="absolute top-3 right-4 text-gold text-2xl leading-none" aria-label="Close">&times;</button>
+      <div id="modalVisual" class="w-32 h-40 mx-auto mb-4 flex items-center justify-center"></div>
+      <h3 id="mName" class="text-2xl font-bold text-goldLight"></h3>
+      <p id="mPrice" class="text-gold text-xl font-semibold mt-1"></p>
+      <p id="mDesc" class="text-gray-300 text-sm mt-3"></p>
+
+      <p class="text-sm mt-5 mb-2 text-gray-400 uppercase tracking-widest">Select Size</p>
+      <div id="sizes" class="flex gap-3"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+        <button id="mAdd" class="bg-gold text-black font-bold py-3 rounded-full hover:bg-goldLight transition">Add to Bag</button>
+        <a id="mWa" href="#" target="_blank" rel="noopener" class="bg-green-600 text-white text-center font-bold py-3 rounded-full hover:bg-green-500 transition">Order on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bag drawer -->
+  <div id="bagOverlay" class="overlay fixed inset-0 bg-black/70 z-50"></div>
+  <aside id="bagDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-[#0f0f0f] border-l border-[#2a2a2a] z-50 flex flex-col">
+    <div class="flex items-center justify-between p-5 border-b border-[#2a2a2a]">
+      <h3 class="text-xl gold">Your Bag</h3>
+      <button id="bagClose" class="text-2xl text-gray-400 hover:text-white" aria-label="Close">&times;</button>
+    </div>
+    <div id="bagItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    <div class="p-5 border-t border-[#2a2a2a]">
+      <div class="flex justify-between text-lg mb-4">
+        <span>Total</span>
+        <span id="bagTotal" class="gold font-bold">Rs. 0</span>
+      </div>
+      <button id="bagCheckout" class="btn-gold w-full py-3 rounded-lg font-bold tracking-wide">Go to Checkout</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ================================================================== -->
+<!-- ==================== ADMIN (hidden, /admin only) ================= -->
+<!-- ================================================================== -->
+<div id="adminRoot" class="hidden">
+
+  <!-- Admin login -->
+  <div id="adminLogin" class="min-h-screen flex items-center justify-center p-4">
+    <form id="adminLoginForm" class="panel rounded-2xl p-8 w-full max-w-sm space-y-4">
+      <h1 class="text-3xl gold text-center tracking-widest">LUMIERE</h1>
+      <p class="text-center text-sm text-gray-400">Admin Login</p>
+      <input id="aUser" type="text" placeholder="Username" required autocomplete="username">
+      <input id="aPass" type="password" placeholder="Password" required autocomplete="current-password">
+      <p id="aLoginError" class="text-red-400 text-sm text-center hidden">Wrong Username or Password</p>
+      <button type="submit" class="btn-gold w-full py-3 rounded-lg">Login</button>
+    </form>
+  </div>
+
+  <!-- Admin app -->
+  <div id="adminApp" class="hidden min-h-screen flex flex-col">
+    <header class="border-b border-neutral-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button id="aMenuBtn" class="md:hidden gold text-2xl">&#9776;</button>
+        <span class="gold text-xl tracking-widest">LUMIERE</span>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <span class="text-gray-400 hidden sm:inline">Logged in as: <span class="text-white">lumierepk</span></span>
+        <button id="aViewSite" class="border border-neutral-600 px-3 py-1 rounded hover:border-yellow-600">View Website</button>
+        <button id="aLogoutBtn" class="border border-neutral-600 px-3 py-1 rounded hover:border-yellow-600">Logout</button>
+      </div>
+    </header>
+
+    <div class="flex flex-1">
+      <aside id="aSidebar" class="hidden md:block w-56 border-r border-neutral-800 p-4 space-y-2">
+        <button class="adm-nav active" data-view="dashboard">Dashboard</button>
+        <button class="adm-nav" data-view="add">Add Product</button>
+        <button class="adm-nav" data-view="products">All Products</button>
+        <button class="adm-nav" data-view="orders">Orders</button>
+      </aside>
+
+      <main class="flex-1 p-4 md:p-8 overflow-x-auto">
+
+        <section data-asection="dashboard" class="space-y-6">
+          <h2 class="text-2xl gold">Dashboard</h2>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="panel rounded-xl p-5"><p class="text-gray-400 text-sm">Total Products</p><p id="statTotal" class="text-3xl gold mt-2">0</p></div>
+            <div class="panel rounded-xl p-5"><p class="text-gray-400 text-sm">In Stock</p><p id="statStock" class="text-3xl gold mt-2">0</p></div>
+            <div class="panel rounded-xl p-5"><p class="text-gray-400 text-sm">On The Rail</p><p id="statRail" class="text-3xl gold mt-2">0</p></div>
+            <div class="panel rounded-xl p-5"><p class="text-gray-400 text-sm">Orders</p><p id="statOrders" class="text-3xl gold mt-2">0</p></div>
+          </div>
+        </section>
+
+        <section data-asection="add" class="hidden">
+          <h2 id="formTitle" class="text-2xl gold mb-6">Add Product</h2>
+          <form id="productForm" class="panel rounded-2xl p-6 max-w-3xl space-y-5">
+            <div class="grid md:grid-cols-2 gap-4">
+              <div><label class="text-sm text-gray-400">Product Name *</label><input id="pName" type="text" required></div>
+              <div><label class="text-sm text-gray-400">Price (Rs.) *</label><input id="pPrice" type="number" min="1" required></div>
+            </div>
+            <div><label class="text-sm text-gray-400">Small Description</label><textarea id="pDesc" rows="3"></textarea></div>
+            <div class="grid md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm text-gray-400">Category *</label>
+                <select id="pCategory" required>
+                  <option value="">Select category</option>
+                  <option>Male Suit</option><option>Female Dress</option><option>Male Hoodie</option>
+                  <option>Female Coat</option><option>Unisex Hoodie</option><option>Shirt</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm text-gray-400">Gender *</label>
+                <select id="pGender" required>
+                  <option value="">Select gender</option><option>Male</option><option>Female</option><option>Unisex</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <p class="text-sm text-gray-400 mb-2">Garment Color (used on the rail &amp; model)</p>
+              <div class="flex items-center gap-4">
+                <input id="pColor" type="color" value="#111111" style="width:3rem;height:2.5rem;padding:0">
+                <label class="text-sm"><input id="pAutoColor" type="checkbox" checked> Auto (detect from product name)</label>
+              </div>
+            </div>
+            <div>
+              <p class="text-sm text-gray-400 mb-2">Sizes</p>
+              <div class="flex gap-4">
+                <label><input class="size-cb" type="checkbox" value="S"> S</label>
+                <label><input class="size-cb" type="checkbox" value="M"> M</label>
+                <label><input class="size-cb" type="checkbox" value="L"> L</label>
+                <label><input class="size-cb" type="checkbox" value="XL"> XL</label>
+              </div>
+            </div>
+            <div>
+              <p class="text-sm text-gray-400 mb-2">Photos (3 to 4)</p>
+              <input id="photos" type="file" accept="image/*" multiple>
+              <div id="photoPreview" class="flex flex-wrap gap-3 mt-3"></div>
+            </div>
+            <div>
+              <p class="text-sm text-gray-400 mb-2">Show On</p>
+              <div class="grid sm:grid-cols-2 gap-2">
+                <label><input class="show-cb" data-col="show_rail" type="checkbox"> Show on The Rail</label>
+                <label><input class="show-cb" data-col="show_shop_look" type="checkbox"> Show on Shop The Look</label>
+                <label><input class="show-cb" data-col="show_home" type="checkbox"> Show on Home Page</label>
+                <label><input class="show-cb" data-col="show_new_arrival" type="checkbox"> Show on New Arrival</label>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button id="pSubmitBtn" type="submit" class="btn-gold px-6 py-3 rounded-lg">Save Product</button>
+              <button id="cancelEdit" type="button" class="border border-neutral-600 px-6 py-3 rounded-lg">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <section data-asection="products" class="hidden">
+          <h2 class="text-2xl gold mb-6">All Products</h2>
+          <div class="panel rounded-xl overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-left text-gray-400">
+                <tr><th class="p-3">Photo</th><th class="p-3">Product</th><th class="p-3">Price</th><th class="p-3">Shown On</th><th class="p-3">Stock</th><th class="p-3">Actions</th></tr>
+              </thead>
+              <tbody id="aProductsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section data-asection="orders" class="hidden">
+          <h2 class="text-2xl gold mb-6">Orders</h2>
+          <div class="panel rounded-xl overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="text-left text-gray-400">
+                <tr><th class="p-3">Product Name</th><th class="p-3">Price</th><th class="p-3">Size</th><th class="p-3">City</th><th class="p-3">Date</th></tr>
+              </thead>
+              <tbody id="aOrdersBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- Shared toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-lg bg-neutral-900 border border-yellow-700 gold opacity-0 pointer-events-none text-sm z-[120]"></div>
+
+<script>
+/* ====================================================================
+   LUMIERE - single file script
+   Sections: CONFIG, helpers, data, garments/model, bag, rail, look,
+   checkout, admin, routing
+   ==================================================================== */
+
+/* ================= CONFIG ================= */
+const CONFIG = {
+  SUPABASE_URL: 'YOUR_SUPABASE_URL',
+  SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+  BUCKET: 'product-images',
+  WHATSAPP: '923336006610',
+  FREE_DELIVERY_ABOVE: 5000,      // set to null to disable free delivery
+  ADMIN_USER: 'lumierepk',
+  ADMIN_PASS: 'syedifaqeer'
+};
+const DELIVERY = {
+  'Karachi': 200,
+  'Lahore': 280, 'Islamabad': 280, 'Rawalpindi': 280,
+  'Hyderabad': 300, 'Faisalabad': 300, 'Multan': 300, 'Peshawar': 300, 'Quetta': 300,
+  'Other City': 350
+};
+const SIZES = ['S', 'M', 'L', 'XL'];
+const useDemo = CONFIG.SUPABASE_URL.includes('YOUR_');
+const sb = useDemo ? null : supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const fmt = n => 'Rs. ' + Number(n).toLocaleString('en-PK');
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const sameId = (a, b) => String(a) === String(b);
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+function waUrl(text){ return `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(text)}`; }
+
+let toastTimer;
+function toast(msg, isError = false){
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.borderColor = isError ? '#b91c1c' : '#a16207';
+  t.style.color = isError ? '#fca5a5' : '#d4af37';
+  gsap.killTweensOf(t);
+  gsap.fromTo(t, { opacity:0, y:12 }, { opacity:1, y:0, duration:.3 });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => gsap.to(t, { opacity:0, y:12, duration:.3 }), 2600);
+}
+
+/* ================= DATA (shared by website + admin) ================= */
+let products = [];   // raw rows (admin shape)
+let orders = [];
+
+function seed(id, name, price, category, gender, description){
+  return { id, name, price, description, category, gender, sizes:[...SIZES], images:[],
+    show_rail:true, show_shop_look:true, show_home:false, show_new_arrival:false, in_stock:true };
+}
+const SEED = [
+  seed(1,'Black Velvet Suit',4999,'Male Suit','Male','Luxurious black velvet suit with a tailored fit and subtle gold piping. Perfect for weddings and evening events.'),
+  seed(2,'White Hoodie',2999,'Unisex Hoodie','Unisex','Soft premium cotton hoodie with a relaxed fit and minimal gold LUMIERE detailing.'),
+  seed(3,'Beige Coat',5999,'Female Coat','Female','Elegant long beige coat with a structured silhouette, ideal for winter mornings and formal days.'),
+  seed(4,'Red Dress',3999,'Female Dress','Female','Flowing red dress with a graceful cut, made for standout evenings in Pakistan.'),
+  seed(5,'Grey Suit',5499,'Male Suit','Male','Sharp grey suit crafted for the modern gentleman, with a slim and refined fit.'),
+  seed(6,'Black Hoodie',2799,'Male Hoodie','Male','Premium black hoodie with heavy fabric, comfortable fit and gold accent cord.')
+];
+
+const COLOR_MAP = [['black','#111111'],['white','#f2f2ee'],['beige','#d8c3a5'],['cream','#efe6d2'],['red','#8b1a1a'],['maroon','#5c1220'],
+  ['grey','#5f5f5f'],['gray','#5f5f5f'],['navy','#1b2a49'],['blue','#1d3b6e'],['green','#1f4d36'],['brown','#5a3a22'],['pink','#d98ca3']];
+
+function typeOf(p){
+  if (p.type) return String(p.type).toLowerCase();
+  const s = `${p.category || ''} ${p.name || ''}`.toLowerCase();
+  for (const t of ['dress','coat','hoodie','suit','shirt']) if (s.includes(t)) return t;
+  return 'suit';
+}
+function colorOf(p){
+  if (p.color) return p.color;
+  const n = (p.name || '').toLowerCase();
+  for (const [k, v] of COLOR_MAP) if (n.includes(k)) return v;
+  return '#3a3a3a';
+}
+const norm = p => ({ ...p, type:typeOf(p), color:colorOf(p), images:p.images || [], sizes:(p.sizes && p.sizes.length) ? p.sizes : SIZES });
+const catalog = () => products.filter(p => p.in_stock !== false).map(norm);
+const findP = id => catalog().find(p => sameId(p.id, id));
+
+function persistDemo(){
+  try { localStorage.setItem('lumiere_products', JSON.stringify(products)); }
+  catch(e){ toast('Browser storage is full. Use smaller photos.', true); }
+}
+
+async function fetchProducts(){
+  if (useDemo){
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem('lumiere_products') || 'null'); } catch(e){}
+    products = (stored && stored.length) ? stored : SEED.map(p => ({...p}));
+    return;
+  }
+  const { data, error } = await sb.from('products').select('*').order('id', { ascending:false });
+  if (error) throw error;
+  products = data || [];
+}
+
+async function fetchOrders(){
+  if (useDemo){
+    try { orders = JSON.parse(localStorage.getItem('lumiere_orders') || '[]'); } catch(e){ orders = []; }
+    return;
+  }
+  const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending:false });
+  if (error) throw error;
+  orders = data || [];
+}
+
+/* ================= GARMENTS + GENDER MODEL ================= */
+function garmentSVG(color){
+  return `<path d="M52 10 L108 10 L150 60 L136 76 L126 66 L126 192 L34 192 L34 66 L24 76 L10 60 Z" fill="${color}" stroke="#D4AF37" stroke-width="2"/>
+    <path d="M52 10 Q80 34 108 10" fill="none" stroke="#D4AF37" stroke-width="2"/>
+    <line x1="80" y1="34" x2="80" y2="190" stroke="#D4AF37" stroke-opacity=".35" stroke-width="1.5"/>`;
+}
+function hangerSVG(){
+  return `<svg viewBox="0 0 100 40" class="w-16 h-8">
+    <path d="M50 30 V14" stroke="#D4AF37" stroke-width="2.5" fill="none"/>
+    <circle cx="50" cy="9" r="5" stroke="#D4AF37" stroke-width="2.5" fill="none"/>
+    <path d="M50 30 L4 40 M50 30 L96 40" stroke="#D4AF37" stroke-width="2.5" fill="none"/>
+  </svg>`;
+}
+// Small picture of a product: uploaded photo if there is one, otherwise a colored garment
+function swatch(p, size = 'w-24 h-24'){
+  if (p.images && p.images[0]) return `<img src="${esc(p.images[0])}" class="${size} object-cover rounded-lg" alt="">`;
+  return `<svg viewBox="0 0 120 120" class="${size}" xmlns="http://www.w3.org/2000/svg">
+    <rect width="120" height="120" rx="12" fill="#0f0f0f"/>
+    <path d="M40 30 Q60 18 80 30 L92 60 L84 62 L76 46 L76 100 L44 100 L44 46 L36 62 L28 60Z" fill="${p.color}" stroke="#d4af37" stroke-width="1"/>
+  </svg>`;
+}
+
+// GENDER LOGIC: Female Dress / Female items -> female model, Male Suit / Male items -> male model
+function getModelKey(p){
+  const s = `${p.gender || ''} ${p.category || ''}`.toLowerCase();
+  if (p.type === 'dress' || s.includes('female')) return 'female';
+  if (s.includes('unisex')) return 'unisex';
+  return 'male';
+}
+
+function buildModel(p){
+  const key = getModelKey(p);
+  const skin = '#d9b99b', hair = '#2a1a10', shoe = '#0a0a0a';
+  const isFemale = key === 'female';
+  const garment = p.color;
+  const pants = key === 'unisex' ? '#3a3a3a' : '#1a1a1a';
+  const type = p.type;
+
+  let body = '';
+  if (isFemale) body += `<ellipse cx="150" cy="66" rx="46" ry="50" fill="${hair}"/>`;
+  body += `<rect x="139" y="98" width="22" height="24" fill="${skin}"/>`;
+  body += `<circle cx="150" cy="70" r="34" fill="${skin}"/>`;
+  if (isFemale) body += `<path d="M112 62 Q150 22 188 62 Q186 38 150 32 Q114 38 112 62Z" fill="${hair}"/>`;
+  else body += `<path d="M116 58 Q150 26 184 58 Q178 42 150 38 Q122 42 116 58Z" fill="${hair}"/>`;
+
+  body += `<path d="M100 135 L72 292 L86 296 L112 150Z" fill="${skin}"/>`;
+  body += `<path d="M200 135 L228 292 L214 296 L188 150Z" fill="${skin}"/>`;
+
+  if (type === 'dress'){
+    body += `<path d="M120 230 L180 230 L228 486 L72 486Z" fill="${garment}"/>`;
+    body += `<path d="M120 230 L180 230 L186 260 L114 260Z" fill="${garment}" opacity=".85"/>`;
+    body += `<rect x="138" y="486" width="10" height="4" fill="${shoe}"/>`;
+  } else if (type === 'coat'){
+    body += `<path d="M104 300 L146 300 L142 480 L110 480Z" fill="#1a1a1a"/>`;
+    body += `<path d="M154 300 L196 300 L190 480 L158 480Z" fill="#1a1a1a"/>`;
+  } else {
+    body += `<path d="M106 300 L146 300 L142 480 L110 480Z" fill="${pants}"/>`;
+    body += `<path d="M154 300 L194 300 L190 480 L158 480Z" fill="${pants}"/>`;
+    body += `<path d="M104 480 L146 480 L146 492 L100 492Z" fill="${shoe}"/>`;
+    body += `<path d="M154 480 L196 480 L200 492 L154 492Z" fill="${shoe}"/>`;
+  }
+
+  if (type === 'dress'){
+    body += `<path d="M100 130 Q150 108 200 130 L184 232 L116 232Z" fill="${garment}"/>`;
+  } else if (type === 'coat'){
+    body += `<path d="M94 128 Q150 106 206 128 L220 478 L80 478Z" fill="${garment}"/>`;
+    body += `<path d="M100 135 L66 300 L84 306 L112 152Z" fill="${garment}"/>`;
+    body += `<path d="M200 135 L234 300 L216 306 L188 152Z" fill="${garment}"/>`;
+    body += `<path d="M150 130 L150 470" stroke="#00000044" stroke-width="2"/>`;
+  } else if (type === 'hoodie'){
+    body += `<path d="M96 128 Q150 104 204 128 L198 300 L102 300Z" fill="${garment}"/>`;
+    body += `<path d="M100 135 L72 292 L86 296 L112 150Z" fill="${garment}"/>`;
+    body += `<path d="M200 135 L228 292 L214 296 L188 150Z" fill="${garment}"/>`;
+    body += `<path d="M124 118 Q150 92 176 118 Q150 108 124 118Z" fill="${garment}"/>`;
+    body += `<path d="M140 178 L160 178 L160 220 L140 220Z" fill="#00000033"/>`;
+  } else if (type === 'shirt'){
+    body += `<path d="M96 128 Q150 106 204 128 L198 280 L102 280Z" fill="${garment}"/>`;
+    body += `<path d="M100 135 L72 240 L88 244 L112 150Z" fill="${garment}"/>`;
+    body += `<path d="M200 135 L228 240 L212 244 L188 150Z" fill="${garment}"/>`;
+    body += `<path d="M150 128 L150 280" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 8"/>`;
+  } else { // suit (jacket + shirt)
+    body += `<path d="M96 128 Q150 106 204 128 L196 300 L104 300Z" fill="${garment}"/>`;
+    body += `<path d="M100 135 L72 292 L86 296 L112 150Z" fill="${garment}"/>`;
+    body += `<path d="M200 135 L228 292 L214 296 L188 150Z" fill="${garment}"/>`;
+    body += `<path d="M130 128 L150 190 L170 128 Z" fill="#f5f0e6"/>`;
+    body += `<path d="M124 128 L150 200 L134 230 L118 150Z" fill="${garment}" stroke="#d4af37" stroke-width="1.5"/>`;
+    body += `<path d="M176 128 L150 200 L166 230 L182 150Z" fill="${garment}" stroke="#d4af37" stroke-width="1.5"/>`;
+  }
+  if (type === 'dress') body += `<path d="M116 232 L184 232" stroke="#d4af37" stroke-width="3"/>`;
+
+  return `<svg viewBox="0 0 300 500" class="h-full max-h-[480px] w-auto" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+
+/* ================= BAG + FLY-TO-BAG ANIMATION ================= */
+let bag = [];
+function loadBag(){
+  let raw = [];
+  try { raw = JSON.parse(localStorage.getItem('lumiere_bag') || '[]'); } catch(e){}
+  bag = raw.map(i => ({ ...i, key: i.key || `${i.id || i.name}-${i.size}`, qty: i.qty || 1 }));
+}
+function saveBag(){ try { localStorage.setItem('lumiere_bag', JSON.stringify(bag)); } catch(e){} }
+
+function addToBag(id, size, srcEl){
+  const p = findP(id);
+  if (!p) return;
+  size = size || 'M';
+  const key = `${p.id}-${size}`;
+  const existing = bag.find(i => i.key === key);
+  if (existing) existing.qty += 1;
+  else bag.push({ key, id:p.id, name:p.name, price:p.price, size, qty:1, color:p.color, image:p.images[0] || '' });
+  saveBag();
+  flyToBag(p, srcEl);
+  updateBagUI();
+  toast(`${p.name} (${size}) added to bag`);
+}
+
+function removeFromBag(key){
+  bag = bag.filter(i => i.key !== key);
+  saveBag(); updateBagUI();
+}
+
+function toggleBag(open){
+  $('bagDrawer').classList.toggle('open', open);
+  $('bagOverlay').classList.toggle('show', open);
+}
+
+function bagTotal(){ return bag.reduce((s, i) => s + i.price * i.qty, 0); }
+
+function updateBagUI(){
+  $('bagCount').textContent = bag.reduce((s, i) => s + i.qty, 0);
+
+  $('bagItems').innerHTML = bag.length ? bag.map(i => `
+    <div class="flex gap-4 items-center bg-[#141414] border border-[#2a2a2a] rounded-xl p-3">
+      <div class="w-16 h-16 flex-shrink-0">${swatch({ color:i.color || '#3a3a3a', images:i.image ? [i.image] : [] }, 'w-16 h-16')}</div>
+      <div class="flex-1">
+        <p class="font-semibold">${esc(i.name)}</p>
+        <p class="text-sm text-gray-400">Size: ${esc(i.size)} &bull; Qty: ${i.qty}</p>
+        <p class="gold text-sm">${fmt(i.price * i.qty)}</p>
+      </div>
+      <button onclick="removeFromBag('${esc(i.key)}')" class="text-gray-500 hover:text-red-400 text-xl" aria-label="Remove">&times;</button>
+    </div>`).join('')
+    : `<p class="text-gray-500 text-center mt-10">Aap ka bag khali hai.</p>`;
+  $('bagTotal').textContent = fmt(bagTotal());
+  renderSummary();
+}
+
+// ANIMATION 3: product flies (curved path) to the bag icon, then the bag bounces
+function flyToBag(p, srcEl){
+  const icon = $('bagIcon');
+  const bounce = () => {
+    icon.classList.remove('shake'); void icon.offsetWidth; icon.classList.add('shake');
+    gsap.fromTo('#bagBtn', { scale:1 }, { scale:1.35, duration:.22, ease:'back.out(3)', yoyo:true, repeat:1 });
+  };
+  if (!srcEl) { bounce(); return; }
+
+  const s = srcEl.getBoundingClientRect();
+  const d = icon.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'flying';
+  el.innerHTML = swatch(p, 'w-full h-full');
+  document.body.appendChild(el);
+
+  const ax = s.left + s.width / 2 - 45, ay = s.top + s.height / 2 - 45;
+  const bx = d.left + d.width / 2 - 45, by = d.top + d.height / 2 - 45;
+  const cx = (ax + bx) / 2, cy = Math.min(ay, by) - 200;
+
+  gsap.set(el, { left:ax, top:ay });
+  const st = { t:0 };
+  gsap.to(st, {
+    t:1, duration:.9, ease:'power2.in',
+    onUpdate: () => {
+      const t = st.t;
+      el.style.left = ((1-t)*(1-t)*ax + 2*(1-t)*t*cx + t*t*bx) + 'px';
+      el.style.top  = ((1-t)*(1-t)*ay + 2*(1-t)*t*cy + t*t*by) + 'px';
+      el.style.transform = `scale(${1 - 0.8*t}) rotate(${360*t}deg)`;
+      el.style.opacity = 1 - 0.3*t;
+    },
+    onComplete: () => { el.remove(); bounce(); }
+  });
+}
+
+/* ================= THE RAIL (hangers + swipe rotation) ================= */
+const track = $('track'), rail = $('rail'), rod = $('rod'), dotsEl = $('dots');
+const W = 220;
+const pos = { x:0 }, tiltState = { tilt:0 };
+let railItems = [], railX0 = 0, dragging = false, moved = false, vel = 0, sx = 0, sx0 = 0, lastX = 0;
+let activeIdx = 0, activeWrap = null, selectedSize = 'M', currentProduct = null;
+
+function buildRail(){
+  railItems = catalog().filter(p => p.show_rail !== false);
+  track.innerHTML = ''; dotsEl.innerHTML = '';
+  if (!railItems.length){
+    track.innerHTML = '<p class="text-gray-500 p-10">No products on the rail right now.</p>';
+    return;
+  }
+  railItems.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'flex-shrink-0 flex flex-col items-center';
+    item.style.width = W + 'px';
+    const visual = p.images[0]
+      ? `<img src="${esc(p.images[0])}" class="w-full h-full object-cover rounded-md border border-gold/60" alt="${esc(p.name)}">`
+      : `<svg viewBox="0 0 160 200" class="w-full h-full">${garmentSVG(p.color)}</svg>`;
+    item.innerHTML = `
+      <div class="flex flex-col items-center pt-0">${hangerSVG()}</div>
+      <div class="garment swing w-36 h-44 -mt-1" style="animation-delay:${-(i * 0.45)}s">${visual}</div>
+      <div class="text-center mt-3 px-2">
+        <p class="text-goldLight font-bold text-lg leading-tight">${esc(p.name)}</p>
+        <p class="text-gray-400 text-xs uppercase tracking-widest">${esc(p.gender || '')}</p>
+        <p class="text-gold font-semibold mt-1">${fmt(p.price)}</p>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button class="bag-btn text-xs bg-gold text-black font-bold px-3 py-2 rounded-full hover:bg-goldLight transition">Add to Bag</button>
+        <a class="text-xs bg-green-600 text-white font-bold px-3 py-2 rounded-full hover:bg-green-500 transition" target="_blank" rel="noopener"
+           href="${waUrl(`Assalam o Alaikum, mujhe ${p.name} (Rs. ${p.price}) order karna hai.`)}">Order on WhatsApp</a>
+      </div>`;
+    track.appendChild(item);
+
+    const garment = item.querySelector('.garment');
+    garment.addEventListener('click', () => { if (!moved) openProduct(p, garment); });
+    item.querySelector('.bag-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      if (!moved) addToBag(p.id, 'M', garment);
+    });
+
+    const dot = document.createElement('button');
+    dot.className = 'w-3 h-3 rounded-full border border-gold transition';
+    dot.setAttribute('aria-label', `Go to ${p.name}`);
+    dot.onclick = () => snapTo(i);
+    dotsEl.appendChild(dot);
+  });
+  activeIdx = Math.min(activeIdx, railItems.length - 1);
+  computeX0();
+  pos.x = railX0 - activeIdx * W;
+  render();
+}
+
+function computeX0(){ railX0 = (rail.clientWidth - W) / 2; }
+function clampX(v){
+  const minX = railX0 - (Math.max(railItems.length, 1) - 1) * W;
+  return Math.min(railX0, Math.max(minX, v));
+}
+function render(){
+  // ANIMATION 2: the rail rotates (leans) while swiping, then settles back
+  gsap.set(track, { x:pos.x, rotation:tiltState.tilt, transformOrigin:'50% 0%' });
+  gsap.set(rod, { rotation:tiltState.tilt * 0.4, transformOrigin:'50% 50%' });
+  activeIdx = clampN(Math.round((railX0 - pos.x) / W), 0, Math.max(railItems.length - 1, 0));
+  [...dotsEl.children].forEach((d, i) => {
+    d.className = 'w-3 h-3 rounded-full border border-gold transition ' + (i === activeIdx ? 'bg-gold' : 'bg-transparent');
+  });
+}
+function settleTilt(){
+  gsap.to(tiltState, { tilt:0, duration:1, ease:'elastic.out(1,0.4)', onUpdate:render });
+}
+function snapTo(i, kick = true){
+  if (!railItems.length) return;
+  i = clampN(i, 0, railItems.length - 1);
+  const target = railX0 - i * W;
+  if (kick) tiltState.tilt = -Math.sign(target - pos.x) * 3;
+  gsap.to(pos, { x:target, duration:.7, ease:'power3.out', onUpdate:render });
+  settleTilt();
+}
+
+// drag / swipe with inertia
+rail.addEventListener('pointerdown', e => {
+  dragging = true; moved = false; vel = 0;
+  sx = e.clientX; sx0 = pos.x; lastX = e.clientX;
+  gsap.killTweensOf(pos); gsap.killTweensOf(tiltState);
+});
+rail.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - sx;
+  if (!moved && Math.abs(dx) > 5){
+    moved = true;
+    try { rail.setPointerCapture(e.pointerId); } catch(_){}
+  }
+  if (!moved) return;
+  pos.x = clampX(sx0 + dx);
+  vel = e.clientX - lastX; lastX = e.clientX;
+  tiltState.tilt = clampN(vel * 0.35, -5, 5);
+  render();
+});
+function endDrag(){
+  if (!dragging) return;
+  dragging = false;
+  if (!moved) return;
+  (function glide(){
+    pos.x = clampX(pos.x + vel);
+    vel *= 0.92;
+    tiltState.tilt = clampN(vel * 0.35, -5, 5);
+    render();
+    if (Math.abs(vel) > 0.5) requestAnimationFrame(glide);
+    else { snapTo(Math.round((railX0 - pos.x) / W), false); }
+  })();
+}
+rail.addEventListener('pointerup', endDrag);
+rail.addEventListener('pointercancel', endDrag);
+rail.addEventListener('pointerleave', e => { if (e.buttons === 0) endDrag(); });
+
+$('prevBtn').onclick = () => snapTo(activeIdx - 1);
+$('nextBtn').onclick = () => snapTo(activeIdx + 1);
+window.addEventListener('keydown', e => {
+  if (mode !== 'site' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft') snapTo(activeIdx - 1);
+  if (e.key === 'ArrowRight') snapTo(activeIdx + 1);
+});
+window.addEventListener('resize', () => { if (mode === 'site'){ computeX0(); pos.x = railX0 - activeIdx * W; render(); } });
+
+/* ---- ANIMATION 1: hanger click = cloth becomes straight + popup ---- */
+const modal = $('modal'), modalPanel = $('modalPanel');
+
+function renderSizes(){
+  const box = $('sizes');
+  box.innerHTML = '';
+  currentProduct.sizes.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = s;
+    b.className = 'w-12 h-12 rounded-full border text-sm font-bold transition ' +
+      (s === selectedSize ? 'bg-gold text-black border-gold' : 'border-gold/50 text-gold hover:border-gold');
+    b.onclick = () => { selectedSize = s; renderSizes(); };
+    box.appendChild(b);
+  });
+  $('mWa').href = waUrl(`Assalam o Alaikum, mujhe ${currentProduct.name} (Size ${selectedSize}, Rs. ${currentProduct.price}) order karna hai.`);
+}
+
+function openProduct(p, wrap){
+  if (activeWrap && activeWrap !== wrap) closeProduct();
+  currentProduct = p;
+  activeWrap = wrap;
+  selectedSize = p.sizes.includes('M') ? 'M' : p.sizes[0];
+
+  wrap.style.animation = 'none';
+  gsap.to(wrap, { rotation:0, scale:1.15, zIndex:20, duration:.6, ease:'back.out(1.4)' });
+
+  setTimeout(() => {
+    $('modalVisual').innerHTML = p.images[0]
+      ? `<img src="${esc(p.images[0])}" class="w-full h-full object-cover rounded-md" alt="">`
+      : `<svg viewBox="0 0 160 200" class="w-full h-full">${garmentSVG(p.color)}</svg>`;
+    $('mName').textContent = p.name;
+    $('mPrice').textContent = fmt(p.price);
+    $('mDesc').textContent = p.description || '';
+    renderSizes();
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+    gsap.fromTo(modalPanel, { scale:.6, opacity:0 }, { scale:1, opacity:1, duration:.4, ease:'back.out(1.6)' });
+  }, 250);
+}
+
+function closeProduct(){
+  if (!activeWrap) return;
+  const wrap = activeWrap;
+  activeWrap = null;
+  gsap.to(modalPanel, { scale:.6, opacity:0, duration:.25, onComplete: () => {
+    modal.classList.add('hidden'); modal.classList.remove('flex');
+  }});
+  gsap.to(wrap, { scale:1, rotation:0, zIndex:1, duration:.5, ease:'power2.out', onComplete: () => {
+    gsap.set(wrap, { clearProps:'transform,zIndex' });
+    wrap.style.animation = '';
+  }});
+}
+
+/* ================= SHOP THE LOOK ================= */
+function getSize(id){ const el = $(`size-${id}`); return el ? el.value : 'M'; }
+
+function buildLook(){
+  const list = catalog().filter(p => p.show_shop_look !== false);
+  $('emptyShop').classList.toggle('hidden', list.length > 0);
+  $('productGrid').innerHTML = list.map(p => `
+    <div class="card rounded-2xl p-5 flex flex-col">
+      <div class="cursor-pointer flex items-center justify-center bg-[#0f0f0f] rounded-xl py-4 mb-4" onclick="setModel(findP('${esc(p.id)}'), true)">
+        <div class="product-img">${swatch(p)}</div>
+      </div>
+      <p class="text-xs gold tracking-widest uppercase">${esc(p.gender || '')}</p>
+      <h3 class="text-lg font-semibold cursor-pointer" onclick="setModel(findP('${esc(p.id)}'), true)">${esc(p.name)}</h3>
+      <p class="text-sm text-gray-400 mb-3">${esc(p.description || '')}</p>
+      <p class="gold font-bold text-lg mb-4">${fmt(p.price)}</p>
+      <label class="text-xs text-gray-400 mb-1">Size</label>
+      <select id="size-${esc(p.id)}" class="field !py-2 mb-4 text-sm">
+        ${p.sizes.map(s => `<option value="${s}" ${s === 'M' ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+      <div class="mt-auto flex flex-col gap-2">
+        <button class="btn-gold py-2.5 rounded-lg font-semibold text-sm" onclick="addToBag('${esc(p.id)}', getSize('${esc(p.id)}'), this.closest('.card').querySelector('.product-img'))">Add to Bag</button>
+        <button class="border border-gold text-gold py-2.5 rounded-lg text-sm hover:bg-gold hover:text-black transition" onclick="orderWhatsApp('${esc(p.id)}')">Order on WhatsApp</button>
+      </div>
+    </div>`).join('');
+  if (list.length) setModel(list[0], false);
+  else { $('modelStage').innerHTML = ''; $('modelName').textContent = ''; $('modelPrice').textContent = ''; }
+}
+
+function setModel(p, animate = true){
+  if (!p) return;
+  const stage = $('modelStage');
+  const apply = () => {
+    stage.innerHTML = buildModel(p);
+    $('modelName').textContent = p.name;
+    $('modelPrice').textContent = `${fmt(p.price)} \u2022 ${p.gender || ''}`;
+  };
+  if (!animate){ apply(); gsap.from(stage, { opacity:0, duration:.5 }); return; }
+  gsap.to(stage, { opacity:0, duration:.25, onComplete: () => { apply(); gsap.to(stage, { opacity:1, duration:.4 }); } });
+}
+
+function orderWhatsApp(id){
+  const p = findP(id);
+  if (!p) return;
+  window.open(waUrl(`Salam LUMIERE! Mujhe ye order karna hai: Product: ${p.name} Price: Rs. ${p.price} Size: ${getSize(id)}`), '_blank');
+}
+
+/* ================= CHECKOUT ================= */
+function totals(){
+  const subtotal = bagTotal();
+  const city = $('cCity').value;
+  let delivery = city ? DELIVERY[city] : 0;
+  if (CONFIG.FREE_DELIVERY_ABOVE && subtotal > CONFIG.FREE_DELIVERY_ABOVE) delivery = 0;
+  return { subtotal, delivery, grand: subtotal + delivery, city };
+}
+
+function renderSummary(){
+  const { subtotal, delivery, grand, city } = totals();
+  $('items').innerHTML = bag.map(i => `
+    <div class="flex gap-3 items-center">
+      <div class="w-14 h-16 rounded bg-neutral-800 overflow-hidden flex-shrink-0">${swatch({ color:i.color || '#3a3a3a', images:i.image ? [i.image] : [] }, 'w-14 h-16')}</div>
+      <div class="flex-1 text-sm">
+        <div>${esc(i.name)}</div>
+        <div class="text-gray-500 text-xs">Size: ${esc(i.size || '-')} &middot; Qty: ${i.qty}</div>
+      </div>
+      <div class="text-sm">${fmt(i.price * i.qty)}</div>
+    </div>`).join('');
+  $('subtotal').textContent = fmt(subtotal);
+  $('delivery').textContent = !city ? 'Select city' : (delivery === 0 ? 'Free' : fmt(delivery));
+  $('grand').textContent = fmt(grand);
+  $('emptyNote').classList.toggle('hidden', bag.length > 0);
+  $('coBtn').disabled = bag.length === 0;
+}
+
+function showErr(id, show){
+  document.querySelector(`[data-for="${id}"]`).classList.toggle('hidden', !show);
+  $(id).classList.toggle('border-red-600', show);
+}
+function validate(){
+  const name = $('cName').value.trim();
+  const phone = $('cPhone').value.replace(/[\s-]/g, '');
+  const city = $('cCity').value;
+  const address = $('cAddress').value.trim();
+  const checks = {
+    cName: name.length >= 3,
+    cPhone: /^(\+?92|0)3\d{9}$/.test(phone),
+    cCity: !!city,
+    cAddress: address.length >= 10
+  };
+  let ok = true;
+  Object.entries(checks).forEach(([id, valid]) => { showErr(id, !valid); if (!valid) ok = false; });
+  return ok ? { name, phone, city, address } : null;
+}
+
+async function saveOrder(data, delivery, grand){
+  const rows = bag.map(i => ({
+    product_name: i.name, price: i.price, size: i.size || '-', city: data.city,
+    customer_name: data.name, phone: data.phone, address: data.address,
+    delivery, total: grand, payment: 'COD'
+  }));
+  if (useDemo){
+    let existing = [];
+    try { existing = JSON.parse(localStorage.getItem('lumiere_orders') || '[]'); } catch(e){}
+    localStorage.setItem('lumiere_orders', JSON.stringify([...rows.map(r => ({ ...r, created_at:new Date().toISOString() })), ...existing]));
+    return;
+  }
+  const { error } = await sb.from('orders').insert(rows);
+  if (error) throw error;
+}
+
+$('cCity').addEventListener('change', renderSummary);
+$('checkoutForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!bag.length) return toast('Your bag is empty.', true);
+  const data = validate();
+  if (!data) return toast('Please fix the highlighted fields.', true);
+
+  const { delivery, grand } = totals();
+  const btn = $('coBtn');
+  btn.disabled = true; btn.textContent = 'Processing...';
+
+  try { await saveOrder(data, delivery, grand); }
+  catch(err){ toast('Could not save order. Please confirm on WhatsApp.', true); }
+
+  const productsText = bag.map(i => `${i.name} (Size: ${i.size || '-'}) x${i.qty} - ${fmt(i.price * i.qty)}`).join(', ');
+  const message = `Salam LUMIERE! New Order: Name: ${data.name} Phone: ${data.phone} City: ${data.city} Address: ${data.address} Products: ${productsText} Delivery: ${delivery === 0 ? 'Free' : fmt(delivery)} Total: ${fmt(grand)} Payment: COD`;
+  window.open(waUrl(message), '_blank');
+
+  bag = []; saveBag();
+  $('checkoutForm').reset();
+  updateBagUI();
+  toast('Order sent on WhatsApp. Thank you!');
+  btn.textContent = 'Confirm Order on WhatsApp';
+  btn.disabled = true;
+});
+
+/* bag drawer + misc site events */
+$('bagBtn').addEventListener('click', () => toggleBag(true));
+$('bagOverlay').addEventListener('click', () => toggleBag(false));
+$('bagClose').addEventListener('click', () => toggleBag(false));
+$('bagCheckout').addEventListener('click', () => {
+  toggleBag(false);
+  $('checkout').scrollIntoView({ behavior:'smooth' });
+});
+$('closeModal').addEventListener('click', closeProduct);
+modal.addEventListener('click', e => { if (e.target === modal) closeProduct(); });
+$('mAdd').addEventListener('click', () => { if (currentProduct) addToBag(currentProduct.id, selectedSize, $('modalVisual')); });
+
+/* ================= ADMIN ================= */
+let editingId = null, editImages = [], newFiles = [];
+
+async function uploadPhoto(file){
+  if (useDemo) return fileToDataUrl(file);   // demo mode: small compressed copy stored in the browser
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2,8)}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+  const { error } = await sb.storage.from(CONFIG.BUCKET).upload(path, file, { cacheControl:'3600' });
+  if (error) throw error;
+  return sb.storage.from(CONFIG.BUCKET).getPublicUrl(path).data.publicUrl;
+}
+function fileToDataUrl(file, max = 700){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onerror = reject;
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', .75));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+async function insertRow(row){
+  if (useDemo){ products.unshift({ ...row, id: Date.now() }); persistDemo(); return; }
+  const { error } = await sb.from('products').insert(row);
+  if (error) throw error;
+}
+async function updateRow(id, changes){
+  if (useDemo){ Object.assign(products.find(p => sameId(p.id, id)), changes); persistDemo(); return; }
+  const { error } = await sb.from('products').update(changes).eq('id', id);
+  if (error) throw error;
+}
+async function deleteRow(id){
+  if (useDemo){ products = products.filter(p => !sameId(p.id, id)); persistDemo(); return; }
+  const { error } = await sb.from('products').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/* ---- login ---- */
+$('adminLoginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = $('aUser').value.trim(), p = $('aPass').value;
+  if (u === CONFIG.ADMIN_USER && p === CONFIG.ADMIN_PASS){
+    sessionStorage.setItem('lumiere_admin', '1');
+    $('aLoginError').classList.add('hidden');
+    enterAdmin();
+  } else {
+    $('aLoginError').classList.remove('hidden');
+    gsap.fromTo('#adminLoginForm', { x:-12 }, { x:0, duration:.6, ease:'elastic.out(1,0.3)' });
+  }
+});
+$('aLogoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem('lumiere_admin');
+  $('adminApp').classList.add('hidden');
+  $('adminLogin').classList.remove('hidden');
+  $('aPass').value = '';
+});
+$('aViewSite').addEventListener('click', () => {
+  if (location.hash.toLowerCase() === '#admin') location.hash = '';
+  else location.href = location.pathname.replace(/\/admin\/?$/i, '/') || '/';
+});
+
+async function enterAdmin(){
+  $('adminLogin').classList.add('hidden');
+  $('adminApp').classList.remove('hidden');
+  try { await fetchProducts(); await fetchOrders(); } catch(err){ toast('Load failed: ' + err.message, true); }
+  renderAdminAll();
+  showAdminView('dashboard');
+  gsap.fromTo('#adminApp', { opacity:0 }, { opacity:1, duration:.4 });
+}
+
+/* ---- navigation ---- */
+document.querySelectorAll('.adm-nav').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.view === 'add' && !editingId) resetProductForm();
+    showAdminView(btn.dataset.view);
+    $('aSidebar').classList.add('hidden');
+  });
+});
+$('aMenuBtn').addEventListener('click', () => $('aSidebar').classList.toggle('hidden'));
+
+async function showAdminView(name){
+  document.querySelectorAll('[data-asection]').forEach(s => s.classList.toggle('hidden', s.dataset.asection !== name));
+  document.querySelectorAll('.adm-nav').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  gsap.fromTo(document.querySelector(`[data-asection="${name}"]`), { opacity:0, y:12 }, { opacity:1, y:0, duration:.35 });
+  if (name === 'orders'){ try { await fetchOrders(); } catch(err){ toast(err.message, true); } renderAdminOrders(); renderAdminDashboard(); }
+  if (name === 'products'){ try { await fetchProducts(); } catch(err){ toast(err.message, true); } renderAdminProducts(); }
+}
+
+/* ---- render ---- */
+function renderAdminAll(){ renderAdminDashboard(); renderAdminProducts(); renderAdminOrders(); }
+
+function renderAdminDashboard(){
+  $('statTotal').textContent = products.length;
+  $('statStock').textContent = products.filter(p => p.in_stock !== false).length;
+  $('statRail').textContent = products.filter(p => p.show_rail).length;
+  $('statOrders').textContent = orders.length;
+}
+
+function renderAdminProducts(){
+  const tbody = $('aProductsBody');
+  if (!products.length){
+    tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-500">No products yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = products.map(p => {
+    const img = p.images && p.images[0]
+      ? `<img src="${esc(p.images[0])}" class="w-12 h-16 object-cover rounded" alt="">`
+      : `<div class="w-12 h-16 rounded bg-neutral-800"></div>`;
+    const badges = [p.show_rail && 'Rail', p.show_shop_look && 'Look', p.show_home && 'Home', p.show_new_arrival && 'New']
+      .filter(Boolean).map(s => `<span class="text-xs border border-neutral-700 rounded px-1 mr-1">${s}</span>`).join('')
+      || '<span class="text-gray-600 text-xs">None</span>';
+    const inStock = p.in_stock !== false;
+    return `
+      <tr class="border-t border-neutral-800">
+        <td class="p-3">${img}</td>
+        <td class="p-3">${esc(p.name)}<div class="text-xs text-gray-500">${esc(p.gender || '')} &middot; ${esc(p.category || '')}</div></td>
+        <td class="p-3">${fmt(p.price)}</td>
+        <td class="p-3">${badges}</td>
+        <td class="p-3"><button onclick="toggleStock('${esc(p.id)}')" class="px-3 py-1 rounded text-xs ${inStock ? 'bg-green-800' : 'bg-red-900'}">${inStock ? 'ON' : 'OFF'}</button></td>
+        <td class="p-3 whitespace-nowrap">
+          <button onclick="editProduct('${esc(p.id)}')" class="text-yellow-500 mr-3">Edit</button>
+          <button onclick="removeProduct('${esc(p.id)}')" class="text-red-400">Delete</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function renderAdminOrders(){
+  const tbody = $('aOrdersBody');
+  if (!orders.length){
+    tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-gray-500">No orders yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = orders.map(o => `
+    <tr class="border-t border-neutral-800">
+      <td class="p-3">${esc(o.product_name)}</td>
+      <td class="p-3">${fmt(o.price)}</td>
+      <td class="p-3">${esc(o.size || '')}</td>
+      <td class="p-3">${esc(o.city || '')}</td>
+      <td class="p-3">${o.created_at ? new Date(o.created_at).toLocaleDateString() : ''}</td>
+    </tr>`).join('');
+}
+
+/* ---- product actions ---- */
+async function toggleStock(id){
+  const p = products.find(x => sameId(x.id, id));
+  if (!p) return;
+  const next = p.in_stock === false;   // currently off -> turn on
+  try {
+    await updateRow(id, { in_stock: next });
+    p.in_stock = next;
+    renderAdminProducts(); renderAdminDashboard();
+  } catch(err){ toast(err.message, true); }
+}
+async function removeProduct(id){
+  if (!confirm('Is product ko delete karna hai?')) return;
+  try {
+    await deleteRow(id);
+    products = products.filter(p => !sameId(p.id, id));
+    renderAdminProducts(); renderAdminDashboard();
+    toast('Product deleted');
+  } catch(err){ toast(err.message, true); }
+}
+function editProduct(id){
+  const p = products.find(x => sameId(x.id, id));
+  if (!p) return;
+  editingId = p.id;
+  editImages = [...(p.images || [])];
+  newFiles = [];
+  $('formTitle').textContent = 'Edit Product';
+  $('pName').value = p.name || '';
+  $('pPrice').value = p.price || '';
+  $('pDesc').value = p.description || '';
+  $('pCategory').value = p.category || '';
+  $('pGender').value = p.gender || '';
+  $('pAutoColor').checked = !p.color;
+  $('pColor').value = p.color || '#111111';
+  document.querySelectorAll('.size-cb').forEach(cb => cb.checked = (p.sizes || []).includes(cb.value));
+  document.querySelectorAll('.show-cb').forEach(cb => cb.checked = !!p[cb.dataset.col]);
+  $('photos').value = '';
+  renderPhotoPreview();
+  showAdminView('add');
+}
+function resetProductForm(){
+  editingId = null; editImages = []; newFiles = [];
+  $('productForm').reset();
+  $('pAutoColor').checked = true;
+  $('formTitle').textContent = 'Add Product';
+  renderPhotoPreview();
+}
+$('cancelEdit').addEventListener('click', () => { resetProductForm(); showAdminView('products'); });
+
+/* ---- photos ---- */
+$('photos').addEventListener('change', e => {
+  newFiles = Array.from(e.target.files);
+  if (editImages.length + newFiles.length > 4){
+    toast('Maximum 4 photos allowed', true);
+    newFiles = newFiles.slice(0, Math.max(0, 4 - editImages.length));
+  }
+  renderPhotoPreview();
+});
+function renderPhotoPreview(){
+  const existing = editImages.map((url, i) => `
+    <div class="relative">
+      <img src="${esc(url)}" class="w-20 h-24 object-cover rounded" alt="">
+      <button type="button" onclick="removeExistingImage(${i})" class="absolute -top-2 -right-2 bg-red-700 text-white rounded-full w-5 h-5 text-xs">&times;</button>
+    </div>`).join('');
+  const fresh = newFiles.map(f => `<img src="${URL.createObjectURL(f)}" class="w-20 h-24 object-cover rounded" alt="">`).join('');
+  $('photoPreview').innerHTML = existing + fresh;
+}
+function removeExistingImage(i){ editImages.splice(i, 1); renderPhotoPreview(); }
+
+/* ---- save ---- */
+$('productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('pSubmitBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    const uploaded = [];
+    for (const f of newFiles) uploaded.push(await uploadPhoto(f));
+    const row = {
+      name: $('pName').value.trim(),
+      price: parseInt($('pPrice').value, 10),
+      description: $('pDesc').value.trim(),
+      category: $('pCategory').value,
+      gender: $('pGender').value,
+      sizes: Array.from(document.querySelectorAll('.size-cb:checked')).map(cb => cb.value),
+      images: [...editImages, ...uploaded],
+      color: $('pAutoColor').checked ? null : $('pColor').value
+    };
+    document.querySelectorAll('.show-cb').forEach(cb => { row[cb.dataset.col] = cb.checked; });
+
+    if (editingId){ await updateRow(editingId, row); toast('Product updated'); }
+    else { row.in_stock = true; await insertRow(row); toast('Product added'); }
+
+    await fetchProducts();
+    resetProductForm();
+    renderAdminAll();
+    showAdminView('products');
+  } catch(err){
+    toast('Save failed: ' + err.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Product';
+  }
+});
+
+/* ================= ROUTING (/admin => Admin, anything else => Website) ================= */
+let mode = null, siteReady = false;
+
+function isAdminRoute(){
+  const path = location.pathname.replace(/\/+$/, '').toLowerCase();
+  return path.endsWith('/admin') || location.hash.toLowerCase() === '#admin';
+}
+
+function initSite(){
+  loadBag();
+  buildRail();
+  buildLook();
+  updateBagUI();
+  if (!siteReady){
+    siteReady = true;
+    gsap.from('#heroTitle', { y:40, opacity:0, duration:1, ease:'power3.out' });
+    gsap.from('#heroSub', { y:30, opacity:0, duration:1, delay:.2, ease:'power3.out' });
+    gsap.from('#heroText', { y:20, opacity:0, duration:1, delay:.4 });
+    gsap.from('#heroBtn', { scale:.8, opacity:0, duration:.8, delay:.6, ease:'back.out(1.7)' });
+  }
+}
+
+async function route(){
+  const admin = isAdminRoute();
+  const next = admin ? 'admin' : 'site';
+  if (mode === next) return;
+  mode = next;
+
+  $('site').classList.toggle('hidden', admin);
+  $('adminRoot').classList.toggle('hidden', !admin);
+  document.title = admin ? 'LUMIERE Admin' : 'LUMIERE - Wear The Light';
+
+  try { await fetchProducts(); } catch(err){ toast('Could not load products: ' + err.message, true); }
+
+  if (admin){
+    const l = $('loader'); if (l) l.remove();
+    if (sessionStorage.getItem('lumiere_admin') === '1') enterAdmin();
+    else { $('adminLogin').classList.remove('hidden'); $('adminApp').classList.add('hidden'); }
+  } else {
+    initSite();
+  }
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+
+/* ---- loader ---- */
+window.addEventListener('load', () => {
+  if (!$('loader')) return;
+  gsap.timeline()
+    .fromTo('#loaderLogo', { opacity:0, letterSpacing:'0.6em' }, { opacity:1, letterSpacing:'0.35em', duration:1, ease:'power3.out' })
+    .to('#loaderBar', { scaleX:1, duration:.8, ease:'power2.inOut' }, '-=.4')
+    .to('#loader', { opacity:0, duration:.5, ease:'power2.in', onComplete: () => { const l = $('loader'); if (l) l.remove(); } });
+});
+
+route();
+</script>
+</body>
+</html>
